@@ -2,7 +2,7 @@
 
 <div class="my-3">
   <%# Part 1 here: fill in the route and method this form submits with, and give it the id tmdb_form %>
-  <%= form_tag do %>
+  <%= form_tag search_path, method: :get, id: 'tmdb_form' do %>
     <%= label_tag 'movie_title_field', 'Movie Name', class: 'form-label' %>
     <%= text_field_tag 'title', nil, class: 'form-control', id: 'movie_title_field', placeholder: 'Manhunter' %>
     <%= label_tag 'movie_year_field', 'Release Year', class: 'form-label' %>
@@ -19,7 +19,45 @@
 
     <%= submit_tag 'Search', id: 'tmdb_submit', class: 'btn btn-warning' %>
     <%# Part 1 here: add a button that takes the user back to the movie list %>
+    <%= link_to 'Back to movie list', movies_path, class: 'btn btn-primary' %>
   <% end %>
 </div>
 
 <%# Part 5 here: show the search results in a table with id search_movies %>
+<% if @movies.present? %>
+  <h2>Search Results</h2>
+
+  <table id="search_movies" class="table table-striped">
+    <thead>
+      <tr>
+        <th>Movie Title</th>
+        <th>Rating</th>
+        <th>Release Date</th>
+        <th>Synopsis</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% @movies.each do |movie| %>
+        <tr>
+          <td><%= movie.title %></td>
+          <td><%= movie.rating %></td>
+          <td><%= movie.release_date %></td>
+          <td><%= movie.description %></td>
+
+          <td>
+            <%= form_tag add_movie_path, method: :post do %>
+              <%= hidden_field_tag 'movie[title]', movie.title, id: nil %>
+              <%= hidden_field_tag 'movie[rating]', movie.rating, id: nil %>
+              <%= hidden_field_tag 'movie[release_date]', movie.release_date, id: nil %>
+              <%= hidden_field_tag 'movie[description]', movie.description, id: nil %>
+
+              <%= submit_tag 'Add movie', class: 'btn btn-primary' %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

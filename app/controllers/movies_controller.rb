@@ -81,6 +81,45 @@ class MoviesController < ApplicationController
     end
   end
 
+  def search_tmdb
+    @movies = []
+
+    return if params.slice(:title, :release_year, :language, :commit).empty?
+
+    if params[:title].blank?
+      flash.now[:alert] = "Please fill in all required fields!"
+      return
+    end
+
+    search_terms = {
+      title: params[:title].strip,
+      release_year: params[:release_year],
+      language: params[:language]
+    }
+
+    @movies = Movie.find_in_tmdb(search_terms)
+
+    if @movies.empty?
+      flash.now[:alert] = "No movies found with given parameters!"
+    end
+
+    rescue Faraday::Error, JSON::ParserError
+    flash.now[:alert] = "Unable to search TMDb. Please try again."
+  end
+
+  def add_movie
+    movie = Movie.new(movie_params)
+
+    if movie.title.present? && movie.save
+      flash[:success] =
+        "#{movie.title} was successfully added to RottenPotatoes."
+    else
+      flash[:alert] = "Could not add movie."
+    end
+
+    redirect_to search_path
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_movie

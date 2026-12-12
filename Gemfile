@@ -72,3 +72,11 @@ end
 group :production do
   gem "pg"
 end
+
+gem 'faraday', '~> 2.12'
+
+group :test do
+  gem 'rails-controller-testing'
+  gem 'guard-rspec'
+  gem 'webmock'
+end
